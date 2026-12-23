@@ -6,11 +6,14 @@
 
   <platformVersion>3.1076.28</platformVersion>
   <dependencies>
+    <dependency id="VirtoCommerce.Customer" version="3.1028.0" />
+    <dependency id="VirtoCommerce.Orders" version="3.1018.0" />
+    <dependency id="VirtoCommerce.Store" version="3.1009.0" />
     <dependency id="VirtoCommerce.Xapi" version="3.1026.0" />
   </dependencies>
 
   <title>Virto Commerce Customer Activity</title>
-  <description>Virto Commerce Customer Activity</description>
+  <description>Customer activity events of a store: page views, searches and cart changes from the storefront, sign-ins, registrations, orders and payments from the platform, in one table other modules and reports can read</description>
 
   <authors>
     <author>VirtoCommerce</author>
@@ -19,8 +22,8 @@
     <owner>Virto Commerce</owner>
   </owners>
 
-  <projectUrl>https://github.com/Virto Commerce/vc-module-customer-activity</projectUrl>
-  <iconUrl>Modules/$(VirtoCommerce.CustomerActivity)/Content/logo.png</iconUrl>
+  <projectUrl>https://github.com/VirtoCommerce/vc-module-customer-activity</projectUrl>
+  <iconUrl>Modules/$(VirtoCommerce.CustomerActivity)/Content/logo.svg</iconUrl>
   <requireLicenseAcceptance>false</requireLicenseAcceptance>
 
   <assemblyFile>VirtoCommerce.CustomerActivity.Web.dll</assemblyFile>

@@ -10,6 +10,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <!-- AutoMapper 12.0.1 comes only with Xapi 3.1026.x, whose range [12.0.1, 15.0.0) holds no fixed release, and no assembly here references or ships it. TODO(VCST-4911): remove when the floor reaches Xapi 3.1028.0, which dropped AutoMapper. -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
   </ItemGroup>
 </Project>

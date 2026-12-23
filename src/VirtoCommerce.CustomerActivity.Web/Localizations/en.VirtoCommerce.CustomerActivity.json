@@ -1,23 +1,41 @@
 {
-  "customer-activity": {
-    "blades": {
-      "hello-world": {
-        "title": "Hello world blade"
-      }
-    }
-  },
-  "permissions": {
-    "customer-activity:access": "Open Customer Activity menu",
-    "customer-activity:create": "Create Customer Activity related data",
-    "customer-activity:read": "View Customer Activity related data",
-    "customer-activity:update": "Update Customer Activity related data",
-    "customer-activity:delete": "Delete Customer Activity related data"
-  },
   "settings": {
     "CustomerActivity": {
       "Enabled": {
-        "title": "Customer Activity Enabled",
-        "description": "Customer Activity Enabled setting"
+        "title": "Collect customer activity",
+        "description": "Turns on the storefront tracker and the server-side events of this store"
+      },
+      "CollectAnonymous": {
+        "title": "Collect events of signed-out visitors",
+        "description": "Also store browser events of visitors who are not signed in. Server-side facts, a guest's order included, are stored either way"
+      },
+      "SessionTimeoutMinutes": {
+        "title": "Session timeout, minutes",
+        "description": "A storefront visit ends after this many minutes without activity, and the next action starts a new one. 0 means no timeout: no pause ends a visit, nor does closing the browser"
+      },
+      "RetentionDays": {
+        "title": "Retention, days",
+        "description": "Events older than this are deleted by the retention job"
+      },
+      "AllowedEvents": {
+        "title": "Allowed events",
+        "description": "Comma-separated event names to keep. Empty keeps every well-formed name"
+      },
+      "ExcludedEmailDomains": {
+        "title": "Excluded email domains",
+        "description": "Comma-separated email domains of staff and test accounts, such as example.com. Nothing is stored for a user whose email is in one of them or in a subdomain, nor for an order created in the admin, or another event that names a contact and no user, of a contact that has such an account"
+      },
+      "InternalOrganizationIds": {
+        "title": "Internal organizations",
+        "description": "Comma-separated organization ids. Events recorded in one of these organizations are stored with the session kind 'internal'. Sign-ins and registrations have no organization and are not marked"
+      },
+      "EnableRetention": {
+        "title": "Delete expired events",
+        "description": "Runs the retention job, which deletes events older than their store's retention"
+      },
+      "CronRetention": {
+        "title": "Retention job schedule",
+        "description": "Cron expression in UTC. The default runs the job every day at 03:00"
       }
     }
   }

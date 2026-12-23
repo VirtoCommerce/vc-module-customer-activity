@@ -4,6 +4,8 @@
     <SonarQubeTestProject>false</SonarQubeTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Transitive override: Xapi 3.1026.0 brings 10.0.2, which is vulnerable (GHSA-jhxf-6qff-p2jg); platform 3.1076.28 itself ships 10.0.16. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="VirtoCommerce.Xapi.Core" Version="3.1026.0" />
   </ItemGroup>
   <ItemGroup>
