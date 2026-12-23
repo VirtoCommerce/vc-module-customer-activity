@@ -51,11 +51,11 @@ public class PushCustomerActivityEventsCommandHandler(ICustomerActivityEventServ
         result.OccurredDate = input.OccurredDate.ToUniversalTime();
         result.StoreId = request.StoreId;
         result.UserId = request.UserId;
-        result.AnonymousId = Limit(request.AnonymousId, 128);
+        result.AnonymousId = Limit(request.AnonymousId, ModuleConstants.Limits.MaxAnonymousIdLength);
         result.MemberId = request.MemberId;
         result.OrganizationId = request.OrganizationId;
         result.OperatorUserId = request.OperatorUserId;
-        result.SessionId = Limit(request.SessionId, 64);
+        result.SessionId = Limit(request.SessionId, ModuleConstants.Limits.MaxSessionIdLength);
         result.Properties = properties;
         result.Context = context;
 

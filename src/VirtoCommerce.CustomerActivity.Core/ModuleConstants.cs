@@ -115,6 +115,13 @@ public static class ModuleConstants
         /// <summary>Characters of the stored JSON, for every source; a larger event is not stored.</summary>
         public const int MaxContextLength = 4 * 1024;
         public const int MaxSubjectLength = 512;
+        public const int MaxEventIdLength = 128;
+        public const int MaxAnonymousIdLength = 128;
+        public const int MaxSessionIdLength = 64;
+
+        /// <summary><c>Value</c> is <c>numeric(18,4)</c>.</summary>
+        public const int ValuePrecision = 18;
+        public const int ValueScale = 4;
 
         /// <summary>What <c>numeric(18,4)</c> holds; a larger number in a property is kept there and not lifted into <c>Value</c>.</summary>
         public const decimal MaxValue = 99_999_999_999_999m;
@@ -123,6 +130,7 @@ public static class ModuleConstants
     public static class Settings
     {
         public const int DefaultRetentionDays = 395;
+        public const int DefaultSessionTimeoutMinutes = 30;
 
         public static class General
         {
@@ -152,7 +160,7 @@ public static class ModuleConstants
                 Name = "CustomerActivity.SessionTimeoutMinutes",
                 GroupName = "Customer Activity|General",
                 ValueType = SettingValueType.Integer,
-                DefaultValue = 30,
+                DefaultValue = DefaultSessionTimeoutMinutes,
                 IsPublic = true,
             };
 

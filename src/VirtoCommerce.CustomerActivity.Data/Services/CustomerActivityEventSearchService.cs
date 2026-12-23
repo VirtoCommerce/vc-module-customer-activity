@@ -14,6 +14,8 @@ namespace VirtoCommerce.CustomerActivity.Data.Services;
 
 public class CustomerActivityEventSearchService : ICustomerActivityEventSearchService
 {
+    private const int DefaultMaxEventsPerRead = 1000;
+
     private readonly Func<ICustomerActivityRepository> _repositoryFactory;
 
     public CustomerActivityEventSearchService(Func<ICustomerActivityRepository> repositoryFactory)
@@ -149,7 +151,7 @@ public class CustomerActivityEventSearchService : ICustomerActivityEventSearchSe
     /// <summary>Must be at least twice the longest a write takes from the start of its insert to its commit.</summary>
     protected virtual TimeSpan CursorSettleDelay => TimeSpan.FromMinutes(5);
 
-    protected virtual int MaxEventsPerRead => 1000;
+    protected virtual int MaxEventsPerRead => DefaultMaxEventsPerRead;
 
     protected virtual IQueryable<CustomerActivityEventEntity> BuildQuery(ICustomerActivityRepository repository, CustomerActivityEventSearchCriteria criteria)
     {
@@ -170,6 +172,14 @@ public class CustomerActivityEventSearchService : ICustomerActivityEventSearchSe
             query = query.Where(x => criteria.Names.Contains(x.Name));
         }
 
+        query = FilterByVisitor(query, criteria);
+        query = FilterBySubject(query, criteria);
+
+        return FilterByDate(query, criteria);
+    }
+
+    private static IQueryable<CustomerActivityEventEntity> FilterByVisitor(IQueryable<CustomerActivityEventEntity> query, CustomerActivityEventSearchCriteria criteria)
+    {
         if (!criteria.OrganizationIds.IsNullOrEmpty())
         {
             query = query.Where(x => criteria.OrganizationIds.Contains(x.OrganizationId));
@@ -200,6 +210,11 @@ public class CustomerActivityEventSearchService : ICustomerActivityEventSearchSe
             query = query.Where(x => criteria.SessionKinds.Contains(x.SessionKind));
         }
 
+        return query;
+    }
+
+    private static IQueryable<CustomerActivityEventEntity> FilterBySubject(IQueryable<CustomerActivityEventEntity> query, CustomerActivityEventSearchCriteria criteria)
+    {
         if (!string.IsNullOrEmpty(criteria.Source))
         {
             query = query.Where(x => x.Source == criteria.Source);
@@ -219,6 +234,11 @@ public class CustomerActivityEventSearchService : ICustomerActivityEventSearchSe
             query = query.Where(x => x.Subject.Contains(criteria.Keyword));
         }
 
+        return query;
+    }
+
+    private static IQueryable<CustomerActivityEventEntity> FilterByDate(IQueryable<CustomerActivityEventEntity> query, CustomerActivityEventSearchCriteria criteria)
+    {
         if (criteria.StartDate != null)
         {
             var startDate = ToUtc(criteria.StartDate.Value);

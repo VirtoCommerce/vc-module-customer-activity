@@ -22,6 +22,7 @@ namespace VirtoCommerce.CustomerActivity.Data.Services;
 public class CustomerActivityEventService : ICustomerActivityEventService
 {
     private const int MaxRefusalsInARow = 3;
+    private const int DefaultDeleteBatchSize = 2000;
 
     private readonly Func<ICustomerActivityRepository> _repositoryFactory;
     private readonly ICustomerActivityStoreSettingsResolver _settingsResolver;
@@ -148,7 +149,7 @@ public class CustomerActivityEventService : ICustomerActivityEventService
     }
 
     // Page locks count as well as key locks: on SQL Server a full batch of 4,000 escalated to a table lock every time, 2,000 never did.
-    protected virtual int DeleteBatchSize => 2000;
+    protected virtual int DeleteBatchSize => DefaultDeleteBatchSize;
 
     // An event a producer built wrong, or too large, costs only itself.
     protected virtual bool TryNormalize(CustomerActivityEvent activityEvent, DateTime receivedDate)
@@ -302,43 +303,8 @@ public class CustomerActivityEventService : ICustomerActivityEventService
     /// <summary>The store's own settings. An installation's rule belongs in an <see cref="ICustomerActivityEventAcceptanceFilter"/>.</summary>
     protected virtual async Task<List<CustomerActivityEvent>> FilterAcceptedAsync(IReadOnlyCollection<CustomerActivityEvent> events, CancellationToken cancellationToken)
     {
-        var candidates = new List<(CustomerActivityEvent Event, CustomerActivityStoreSettings Settings)>();
-        var wellFormed = events.Where(IsWellFormed).ToList();
-
-        if (wellFormed.Count != events.Count)
-        {
-            _logger.LogDebug("Customer activity: {Count} malformed or server-only event(s) dropped", events.Count - wellFormed.Count);
-        }
-
-        foreach (var storeEvents in wellFormed.GroupBy(x => x.StoreId))
-        {
-            var settings = await _settingsResolver.ResolveAsync(storeEvents.Key);
-
-            if (!settings.IsEnabled)
-            {
-                continue;
-            }
-
-            // The anonymous switch is about visitors: an order a guest placed is a fact of the store either way.
-            candidates.AddRange(storeEvents
-                .Where(x => settings.Allows(x.Name)
-                    && (settings.CollectAnonymous || !string.IsNullOrEmpty(x.UserId) || x.Source == ModuleConstants.Sources.Server))
-                .Select(x => (x, settings)));
-        }
-
-        // Every spelling of an id is looked up: a case-sensitive store finds a user by one spelling only.
-        var userIds = candidates
-            .Where(x => !string.IsNullOrEmpty(x.Event.UserId) && (x.Settings.ExcludedEmailDomains.Count > 0 || NeedsMember(x.Event)))
-            .Select(x => x.Event.UserId)
-            .Distinct()
-            .ToList();
-        var memberIds = candidates
-            .Where(x => !string.IsNullOrEmpty(GetExcludableMemberId(x.Event)) && x.Settings.ExcludedEmailDomains.Count > 0)
-            .Select(x => x.Event.MemberId)
-            .Distinct()
-            .ToList();
-        var accounts = await GetAccountsAsync(userIds, memberIds, cancellationToken);
-
+        var candidates = await GetCandidatesAsync(events);
+        var accounts = await GetAccountsAsync(candidates, cancellationToken);
         var result = new List<CustomerActivityEvent>();
 
         foreach (var (activityEvent, settings) in candidates)
@@ -367,6 +333,52 @@ public class CustomerActivityEventService : ICustomerActivityEventService
             .GroupBy(x => (x.Source, x.EventId))
             .Select(x => x.First())
             .ToList();
+    }
+
+    private async Task<List<(CustomerActivityEvent Event, CustomerActivityStoreSettings Settings)>> GetCandidatesAsync(IReadOnlyCollection<CustomerActivityEvent> events)
+    {
+        var candidates = new List<(CustomerActivityEvent Event, CustomerActivityStoreSettings Settings)>();
+        var wellFormed = events.Where(IsWellFormed).ToList();
+
+        if (wellFormed.Count != events.Count)
+        {
+            _logger.LogDebug("Customer activity: {Count} malformed or server-only event(s) dropped", events.Count - wellFormed.Count);
+        }
+
+        foreach (var storeEvents in wellFormed.GroupBy(x => x.StoreId))
+        {
+            var settings = await _settingsResolver.ResolveAsync(storeEvents.Key);
+
+            if (!settings.IsEnabled)
+            {
+                continue;
+            }
+
+            // The anonymous switch is about visitors: an order a guest placed is a fact of the store either way.
+            candidates.AddRange(storeEvents
+                .Where(x => settings.Allows(x.Name)
+                    && (settings.CollectAnonymous || !string.IsNullOrEmpty(x.UserId) || x.Source == ModuleConstants.Sources.Server))
+                .Select(x => (x, settings)));
+        }
+
+        return candidates;
+    }
+
+    private Task<IDictionary<string, IList<ApplicationUser>>> GetAccountsAsync(List<(CustomerActivityEvent Event, CustomerActivityStoreSettings Settings)> candidates, CancellationToken cancellationToken)
+    {
+        // Every spelling of an id is looked up: a case-sensitive store finds a user by one spelling only.
+        var userIds = candidates
+            .Where(x => !string.IsNullOrEmpty(x.Event.UserId) && (x.Settings.ExcludedEmailDomains.Count > 0 || NeedsMember(x.Event)))
+            .Select(x => x.Event.UserId)
+            .Distinct()
+            .ToList();
+        var memberIds = candidates
+            .Where(x => !string.IsNullOrEmpty(GetExcludableMemberId(x.Event)) && x.Settings.ExcludedEmailDomains.Count > 0)
+            .Select(x => x.Event.MemberId)
+            .Distinct()
+            .ToList();
+
+        return GetAccountsAsync(userIds, memberIds, cancellationToken);
     }
 
     protected virtual bool IsWellFormed(CustomerActivityEvent activityEvent)
@@ -449,32 +461,7 @@ public class CustomerActivityEventService : ICustomerActivityEventService
     {
         // Keyed by spelling: where ids compare case-sensitively, one spelling can find a user and another nothing.
         var result = new Dictionary<string, IList<ApplicationUser>>();
-        var failed = new List<string>();
-        Exception firstFailure = null;
-
-        if (userIds.Count > 0)
-        {
-            try
-            {
-                var users = await FindUsersAsync(userIds, cancellationToken);
-
-                foreach (var id in userIds)
-                {
-                    result[id] = users.Where(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)).ToList();
-                }
-            }
-            // SqlClient reports a cancelled command as a SqlException: once cancelled, a failure is not a failed lookup.
-            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-            {
-                foreach (var id in userIds)
-                {
-                    result[id] = null;
-                }
-
-                failed.AddRange(userIds);
-                firstFailure = ex;
-            }
-        }
+        var userFailure = await AddUsersAsync(result, userIds, cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -483,44 +470,87 @@ public class CustomerActivityEventService : ICustomerActivityEventService
             .Select(x => x.Key)
             .Concat(memberIds.Where(x => !result.ContainsKey(x)))
             .ToList();
+        var memberFailure = await AddMembersAccountsAsync(result, possibleMemberIds);
 
-        if (possibleMemberIds.Count > 0)
+        if ((userFailure ?? memberFailure) is { } failure)
         {
-            try
-            {
-                // Sorted: the member service caches by the list of ids.
-                var members = await _memberService.GetByIdsAsync(possibleMemberIds.Order(StringComparer.Ordinal).ToArray(), MemberResponseGroup.WithSecurityAccounts.ToString());
+            var failed = result.Where(x => x.Value == null).Select(x => x.Key).ToList();
 
-                foreach (var id in possibleMemberIds)
-                {
-                    if (members?.FirstOrDefault(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)) is IHasSecurityAccounts member)
-                    {
-                        result[id] = member.SecurityAccounts?.ToList() ?? [];
-                    }
-                    else
-                    {
-                        result.Remove(id);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                foreach (var id in possibleMemberIds)
-                {
-                    result[id] = null;
-                }
-
-                failed.AddRange(possibleMemberIds);
-                firstFailure ??= ex;
-            }
-        }
-
-        if (failed.Count > 0)
-        {
-            _logger.LogWarning(firstFailure, "Customer activity: the lookup of {Count} user or member id(s) failed, their events are not stored where the store excludes email domains, and keep the ids they came with elsewhere: {Ids}", failed.Count, failed);
+            _logger.LogWarning(failure, "Customer activity: the lookup of {Count} user or member id(s) failed, their events are not stored where the store excludes email domains, and keep the ids they came with elsewhere: {Ids}", failed.Count, failed);
         }
 
         return result;
+    }
+
+    /// <returns>Why the lookup failed, or null.</returns>
+    private async Task<Exception> AddUsersAsync(Dictionary<string, IList<ApplicationUser>> accounts, IReadOnlyCollection<string> ids, CancellationToken cancellationToken)
+    {
+        if (ids.Count == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var users = await FindUsersAsync(ids, cancellationToken);
+
+            foreach (var id in ids)
+            {
+                accounts[id] = users.Where(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)).ToList();
+            }
+
+            return null;
+        }
+        // SqlClient reports a cancelled command as a SqlException: once cancelled, a failure is not a failed lookup.
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            MarkFailed(accounts, ids);
+
+            return ex;
+        }
+    }
+
+    /// <returns>Why the lookup failed, or null.</returns>
+    private async Task<Exception> AddMembersAccountsAsync(Dictionary<string, IList<ApplicationUser>> accounts, List<string> ids)
+    {
+        if (ids.Count == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            // Sorted: the member service caches by the list of ids.
+            var members = await _memberService.GetByIdsAsync(ids.Order(StringComparer.Ordinal).ToArray(), MemberResponseGroup.WithSecurityAccounts.ToString());
+
+            foreach (var id in ids)
+            {
+                if (members?.FirstOrDefault(x => string.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase)) is IHasSecurityAccounts member)
+                {
+                    accounts[id] = member.SecurityAccounts?.ToList() ?? [];
+                }
+                else
+                {
+                    accounts.Remove(id);
+                }
+            }
+
+            return null;
+        }
+        catch (Exception ex)
+        {
+            MarkFailed(accounts, ids);
+
+            return ex;
+        }
+    }
+
+    private static void MarkFailed(Dictionary<string, IList<ApplicationUser>> accounts, IReadOnlyCollection<string> ids)
+    {
+        foreach (var id in ids)
+        {
+            accounts[id] = null;
+        }
     }
 
     private async Task<IList<ApplicationUser>> FindUsersAsync(IReadOnlyCollection<string> ids, CancellationToken cancellationToken)

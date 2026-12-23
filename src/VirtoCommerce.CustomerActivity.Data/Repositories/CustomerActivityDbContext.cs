@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using VirtoCommerce.CustomerActivity.Core;
 using VirtoCommerce.CustomerActivity.Data.Models;
 using VirtoCommerce.Platform.Data.Extensions;
 using VirtoCommerce.Platform.Data.Infrastructure;
@@ -26,7 +27,7 @@ public class CustomerActivityDbContext : DbContextBase
         modelBuilder.Entity<CustomerActivityEventEntity>(builder =>
         {
             builder.ToEntityTable("CustomerActivityEvent");
-            builder.Property(x => x.Value).HasPrecision(18, 4);
+            builder.Property(x => x.Value).HasPrecision(ModuleConstants.Limits.ValuePrecision, ModuleConstants.Limits.ValueScale);
 
             // The connectors' cursor: the order rows were stored in, which neither the random id nor a client's clock gives.
             builder.Property(x => x.Sequence).ValueGeneratedOnAdd();

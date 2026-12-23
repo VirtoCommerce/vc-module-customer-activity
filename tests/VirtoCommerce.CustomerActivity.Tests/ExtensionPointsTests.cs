@@ -65,8 +65,8 @@ public class ExtensionPointsTests
     {
         var queue = new CustomerActivityEventQueue(Mock.Of<ICustomerActivityEventService>(), NullLogger<CustomerActivityEventQueue>.Instance);
 
-        queue.Enqueue(null);
-        queue.Enqueue([null]);
+        Assert.Null(Record.Exception(() => queue.Enqueue(null)));
+        Assert.Null(Record.Exception(() => queue.Enqueue([null])));
     }
 
     [Fact]

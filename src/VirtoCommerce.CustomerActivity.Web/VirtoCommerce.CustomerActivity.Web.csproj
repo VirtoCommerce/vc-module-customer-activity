@@ -13,6 +13,17 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <!-- Not used here, but brought by Xapi 3.1026.x; Xapi 3.1028.0 dropped AutoMapper, and a later one Application Insights 2.x. Left in, they are named in the .deps.json, and the platform refuses a module when it does not find every assembly named there. TODO(VCST-4911): remove when the floor reaches an Xapi without them. -->
+    <PackageReference Include="AutoMapper" Version="12.0.1" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.1" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights.DependencyCollector" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights.EventCounterCollector" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights.PerfCounterCollector" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights.WindowsServer" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.ApplicationInsights.WindowsServer.TelemetryChannel" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Logging.ApplicationInsights" Version="2.23.0" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Core\VirtoCommerce.CustomerActivity.Core.csproj" />
     <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data\VirtoCommerce.CustomerActivity.Data.csproj" />
     <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data.MySql\VirtoCommerce.CustomerActivity.Data.MySql.csproj" />

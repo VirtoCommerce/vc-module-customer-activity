@@ -19,6 +19,8 @@ namespace VirtoCommerce.CustomerActivity.Data.Services;
 /// <summary>Registered in DI, so another module can register a derived class to change what an order save records.</summary>
 public class OrderEventMapper
 {
+    private const int DefaultMaxListedItems = 50;
+
     /// <param name="principal">Who made the save; null outside a request, as in a background job.</param>
     public virtual IList<CustomerActivityEvent> Map(GenericChangedEntry<CustomerOrder> changedEntry, ClaimsPrincipal principal)
     {
@@ -62,48 +64,36 @@ public class OrderEventMapper
 
         if (changedEntry.EntryState == EntryState.Added)
         {
-            if (IsCounted(order))
-            {
-                foreach (var activityEvent in MapCountedOrderEvents(order))
-                {
-                    yield return activityEvent;
-                }
-            }
-
-            yield break;
+            return IsCounted(order) ? MapCountedOrderEvents(order) : [];
         }
 
         if (changedEntry.EntryState != EntryState.Modified || oldOrder == null)
         {
-            yield break;
+            return [];
         }
-
-        var wasCounted = IsCounted(oldOrder);
-        var isCounted = IsCounted(order);
 
         // Both ways, so whether an order counts now follows from its events alone.
-        if (wasCounted && !isCounted)
+        return (IsCounted(oldOrder), IsCounted(order)) switch
         {
-            yield return BuildVersionedOrderEvent(order, oldOrder, ModuleConstants.EventNames.OrderWithdrawn);
-            yield break;
+            (true, false) => [BuildVersionedOrderEvent(order, oldOrder, ModuleConstants.EventNames.OrderWithdrawn)],
+            (false, true) => MapRestoredOrderEvents(order, oldOrder),
+            (true, true) => MapOrderChanges(order, oldOrder),
+            _ => [],
+        };
+    }
+
+    private IEnumerable<CustomerActivityEvent> MapRestoredOrderEvents(CustomerOrder order, CustomerOrder oldOrder)
+    {
+        foreach (var activityEvent in MapCountedOrderEvents(order))
+        {
+            yield return activityEvent;
         }
 
-        if (!wasCounted && isCounted)
-        {
-            foreach (var activityEvent in MapCountedOrderEvents(order))
-            {
-                yield return activityEvent;
-            }
+        yield return BuildVersionedOrderEvent(order, oldOrder, ModuleConstants.EventNames.OrderRestored);
+    }
 
-            yield return BuildVersionedOrderEvent(order, oldOrder, ModuleConstants.EventNames.OrderRestored);
-            yield break;
-        }
-
-        if (!isCounted)
-        {
-            yield break;
-        }
-
+    private IEnumerable<CustomerActivityEvent> MapOrderChanges(CustomerOrder order, CustomerOrder oldOrder)
+    {
         // The crossing only: a later payment or an edited amount on a covered order is not a second payment of it.
         if (!IsFullyPaid(oldOrder) && IsFullyPaid(order))
         {
@@ -141,23 +131,8 @@ public class OrderEventMapper
     protected virtual IEnumerable<CustomerActivityEvent> MapPaymentEvents(GenericChangedEntry<CustomerOrder> changedEntry)
     {
         var order = changedEntry.NewEntry;
-        ICollection<PaymentIn> oldPayments;
 
-        if (order.IsPrototype || order.InPayments == null)
-        {
-            return [];
-        }
-
-        if (changedEntry.EntryState == EntryState.Added)
-        {
-            oldPayments = [];
-        }
-        else if (changedEntry.EntryState == EntryState.Modified && changedEntry.OldEntry != null)
-        {
-            // A prototype's payments gave nothing, so they count as new once it is a prototype no more.
-            oldPayments = changedEntry.OldEntry.IsPrototype ? [] : changedEntry.OldEntry.InPayments ?? [];
-        }
-        else
+        if (order.IsPrototype || order.InPayments == null || !TryGetOldPayments(changedEntry, out var oldPayments))
         {
             return [];
         }
@@ -166,6 +141,30 @@ public class OrderEventMapper
             .Where(x => !string.IsNullOrEmpty(x.Id) && IsPaid(x) && !oldPayments.Any(old => old.Id == x.Id && IsPaid(old)))
             .Select(x => BuildPaymentEvent(order, x))
             .ToList();
+    }
+
+    /// <returns>Whether the save can make a payment paid: an order was added or changed.</returns>
+    private static bool TryGetOldPayments(GenericChangedEntry<CustomerOrder> changedEntry, out ICollection<PaymentIn> oldPayments)
+    {
+        oldPayments = [];
+
+        if (changedEntry.EntryState == EntryState.Added)
+        {
+            return true;
+        }
+
+        if (changedEntry.EntryState != EntryState.Modified || changedEntry.OldEntry == null)
+        {
+            return false;
+        }
+
+        // A prototype's payments gave nothing, so they count as new once it is a prototype no more.
+        if (!changedEntry.OldEntry.IsPrototype && changedEntry.OldEntry.InPayments != null)
+        {
+            oldPayments = changedEntry.OldEntry.InPayments;
+        }
+
+        return true;
     }
 
     /// <summary>A sale: an order without a parent that is not a prototype. Its child orders are parts of the same sale.</summary>
@@ -236,7 +235,7 @@ public class OrderEventMapper
     }
 
     // 50 ids and SKUs at the order module's 128 characters take about 13,100 of the 16,384; the order keeps every line.
-    protected virtual int MaxListedItems => 50;
+    protected virtual int MaxListedItems => DefaultMaxListedItems;
 
     protected virtual CustomerActivityEvent BuildOrderEvent(CustomerOrder order, string eventName)
     {

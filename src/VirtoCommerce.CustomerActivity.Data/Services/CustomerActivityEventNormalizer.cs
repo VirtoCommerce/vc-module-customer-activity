@@ -19,15 +19,37 @@ public static partial class CustomerActivityEventNormalizer
 
     private static readonly string[] _sources = [ModuleConstants.Sources.Browser, ModuleConstants.Sources.Server];
 
+    // By event name: what the event is about, and the property that is its one number. An event may have neither.
+    private static readonly Dictionary<string, (Func<JObject, string> GetSubject, string ValueProperty)> _subjectsAndValues = new()
+    {
+        [ModuleConstants.EventNames.Search] = (GetSearchTerm, ModuleConstants.PropertyNames.ItemsCount),
+        [ModuleConstants.EventNames.ViewSearchResults] = (GetSearchTerm, ModuleConstants.PropertyNames.ResultsCount),
+        [ModuleConstants.EventNames.ViewItem] = (GetFirstItemId, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.SelectItem] = (GetFirstItemId, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.AddToCart] = (GetFirstItemId, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.RemoveFromCart] = (GetFirstItemId, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.UpdateCartItem] = (x => GetString(x, ModuleConstants.PropertyNames.ItemId), ModuleConstants.PropertyNames.NewQuantity),
+        [ModuleConstants.EventNames.ClearCart] = (null, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.BeginCheckout] = (null, ModuleConstants.PropertyNames.Value),
+        [ModuleConstants.EventNames.CampaignDetails] = (x => GetString(x, ModuleConstants.PropertyNames.Source), null),
+        [ModuleConstants.EventNames.PageView] = (x => GetString(x, ModuleConstants.PropertyNames.PageType), null),
+    };
+
     public static bool IsWellFormed(CustomerActivityEvent activityEvent)
     {
-        return activityEvent != null
-            && !string.IsNullOrEmpty(activityEvent.StoreId)
-            && !string.IsNullOrEmpty(activityEvent.EventId)
-            && activityEvent.EventId.Length <= 128
-            && IsStorable(activityEvent.EventId)
+        if (activityEvent == null || string.IsNullOrEmpty(activityEvent.StoreId))
+        {
+            return false;
+        }
+
+        return IsValidEventId(activityEvent.EventId)
             && _sources.Contains(activityEvent.Source)
             && IsValidName(activityEvent.Name);
+    }
+
+    private static bool IsValidEventId(string eventId)
+    {
+        return !string.IsNullOrEmpty(eventId) && eventId.Length <= ModuleConstants.Limits.MaxEventIdLength && IsStorable(eventId);
     }
 
     /// <summary>A lower-case letter and up to 62 more lower-case letters, digits or underscores, after an optional <c>$</c>.</summary>
@@ -163,37 +185,16 @@ public static partial class CustomerActivityEventNormalizer
 
     private static void SetSubjectAndValue(CustomerActivityEvent activityEvent, JObject properties)
     {
-        switch (activityEvent.Name)
+        if (activityEvent.Name == null || !_subjectsAndValues.TryGetValue(activityEvent.Name, out var source))
         {
-            case ModuleConstants.EventNames.Search:
-                activityEvent.Subject = GetSearchTerm(properties);
-                activityEvent.Value ??= GetNumber(properties, ModuleConstants.PropertyNames.ItemsCount);
-                break;
-            case ModuleConstants.EventNames.ViewSearchResults:
-                activityEvent.Subject = GetSearchTerm(properties);
-                activityEvent.Value ??= GetNumber(properties, ModuleConstants.PropertyNames.ResultsCount);
-                break;
-            case ModuleConstants.EventNames.ViewItem:
-            case ModuleConstants.EventNames.SelectItem:
-            case ModuleConstants.EventNames.AddToCart:
-            case ModuleConstants.EventNames.RemoveFromCart:
-                activityEvent.Subject = GetFirstItemId(properties);
-                activityEvent.Value ??= GetNumber(properties, ModuleConstants.PropertyNames.Value);
-                break;
-            case ModuleConstants.EventNames.UpdateCartItem:
-                activityEvent.Subject = GetString(properties, ModuleConstants.PropertyNames.ItemId);
-                activityEvent.Value ??= GetNumber(properties, ModuleConstants.PropertyNames.NewQuantity);
-                break;
-            case ModuleConstants.EventNames.ClearCart:
-            case ModuleConstants.EventNames.BeginCheckout:
-                activityEvent.Value ??= GetNumber(properties, ModuleConstants.PropertyNames.Value);
-                break;
-            case ModuleConstants.EventNames.CampaignDetails:
-                activityEvent.Subject = GetString(properties, ModuleConstants.PropertyNames.Source);
-                break;
-            case ModuleConstants.EventNames.PageView:
-                activityEvent.Subject = GetString(properties, ModuleConstants.PropertyNames.PageType);
-                break;
+            return;
+        }
+
+        activityEvent.Subject = source.GetSubject?.Invoke(properties);
+
+        if (source.ValueProperty != null)
+        {
+            activityEvent.Value ??= GetNumber(properties, source.ValueProperty);
         }
     }
 
@@ -236,7 +237,7 @@ public static partial class CustomerActivityEventNormalizer
 
     private static decimal? Bound(decimal? value)
     {
-        return value is { } number && Math.Abs(number) <= ModuleConstants.Limits.MaxValue ? Math.Round(number, 4) : null;
+        return value is { } number && Math.Abs(number) <= ModuleConstants.Limits.MaxValue ? Math.Round(number, ModuleConstants.Limits.ValueScale) : null;
     }
 
     /// <summary>The text without what PostgreSQL cannot hold: NUL characters and halves of surrogate pairs.</summary>

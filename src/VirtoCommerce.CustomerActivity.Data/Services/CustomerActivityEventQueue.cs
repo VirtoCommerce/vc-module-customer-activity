@@ -18,6 +18,9 @@ public class CustomerActivityEventQueue : BackgroundService, ICustomerActivityEv
     private const int Capacity = 10_000;
     private const int BatchSize = 100;
     private const int MaxQueuedJsonLength = ModuleConstants.Limits.MaxPropertiesLength + ModuleConstants.Limits.MaxContextLength;
+
+    // The brackets and the comma of the pair.
+    private const int PairPunctuationLength = 3;
     private static readonly TimeSpan _dropReportInterval = TimeSpan.FromMinutes(1);
 
     private readonly Channel<CustomerActivityEvent> _channel = Channel.CreateBounded<CustomerActivityEvent>(
@@ -63,8 +66,7 @@ public class CustomerActivityEventQueue : BackgroundService, ICustomerActivityEv
     {
         try
         {
-            // Plus the brackets and the comma of the pair.
-            if (JsonConvert.SerializeObject(new[] { activityEvent.Properties, activityEvent.Context }).Length <= MaxQueuedJsonLength + 3)
+            if (JsonConvert.SerializeObject(new[] { activityEvent.Properties, activityEvent.Context }).Length <= MaxQueuedJsonLength + PairPunctuationLength)
             {
                 return true;
             }
