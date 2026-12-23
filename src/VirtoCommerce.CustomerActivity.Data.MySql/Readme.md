@@ -5,7 +5,7 @@ Add-Migration Initial -Context VirtoCommerce.CustomerActivity.Data.Repositories.
 
 ### Entity Framework Core Commands
 ```
-dotnet tool install --global dotnet-ef --version 10.0.1
+dotnet tool install --global dotnet-ef --version 10.0.16
 ```
 
 **Generate Migrations**

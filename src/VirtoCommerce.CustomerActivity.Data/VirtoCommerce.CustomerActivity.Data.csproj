@@ -4,7 +4,10 @@
     <SonarQubeTestProject>false</SonarQubeTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="VirtoCommerce.CustomerModule.Core" Version="3.1028.0" />
+    <PackageReference Include="VirtoCommerce.OrdersModule.Core" Version="3.1018.0" />
     <PackageReference Include="VirtoCommerce.Platform.Data" Version="3.1076.28" />
+    <PackageReference Include="VirtoCommerce.StoreModule.Core" Version="3.1009.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Core\VirtoCommerce.CustomerActivity.Core.csproj" />
