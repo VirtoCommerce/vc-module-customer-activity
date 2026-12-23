@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <SonarQubeTestProject>true</SonarQubeTestProject>
+    <NoWarn>NU1608</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="10.1.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.4.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\VirtoCommerce.CustomerActivity.Core\VirtoCommerce.CustomerActivity.Core.csproj" />
+    <ProjectReference Include="..\..\src\VirtoCommerce.CustomerActivity.Data\VirtoCommerce.CustomerActivity.Data.csproj" />
+    <ProjectReference Include="..\..\src\VirtoCommerce.CustomerActivity.Xapi\VirtoCommerce.CustomerActivity.Xapi.csproj" />
+    <ProjectReference Include="..\..\src\VirtoCommerce.CustomerActivity.Web\VirtoCommerce.CustomerActivity.Web.csproj" />
+  </ItemGroup>
+</Project>

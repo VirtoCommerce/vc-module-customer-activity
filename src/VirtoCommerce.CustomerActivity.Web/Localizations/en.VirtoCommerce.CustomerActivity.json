@@ -1,0 +1,24 @@
+{
+  "customer-activity": {
+    "blades": {
+      "hello-world": {
+        "title": "Hello world blade"
+      }
+    }
+  },
+  "permissions": {
+    "customer-activity:access": "Open Customer Activity menu",
+    "customer-activity:create": "Create Customer Activity related data",
+    "customer-activity:read": "View Customer Activity related data",
+    "customer-activity:update": "Update Customer Activity related data",
+    "customer-activity:delete": "Delete Customer Activity related data"
+  },
+  "settings": {
+    "CustomerActivity": {
+      "Enabled": {
+        "title": "Customer Activity Enabled",
+        "description": "Customer Activity Enabled setting"
+      }
+    }
+  }
+}

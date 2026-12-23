@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <SonarQubeTestProject>false</SonarQubeTestProject>
+    <NoWarn>1591;NU1608</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="dist\**" />
+    <Content Remove="dist\**" />
+    <EmbeddedResource Remove="dist\**" />
+    <None Remove="dist\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="Localizations\**">
+      <CopyToPublishDirectory>Never</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Core\VirtoCommerce.CustomerActivity.Core.csproj" />
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data\VirtoCommerce.CustomerActivity.Data.csproj" />
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data.MySql\VirtoCommerce.CustomerActivity.Data.MySql.csproj" />
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data.PostgreSql\VirtoCommerce.CustomerActivity.Data.PostgreSql.csproj" />
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data.SqlServer\VirtoCommerce.CustomerActivity.Data.SqlServer.csproj" />
+    <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Xapi\VirtoCommerce.CustomerActivity.Xapi.csproj" />
+  </ItemGroup>
+</Project>

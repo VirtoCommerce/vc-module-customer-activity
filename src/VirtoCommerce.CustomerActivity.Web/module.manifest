@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<module>
+  <id>VirtoCommerce.CustomerActivity</id>
+  <version>3.1000.0</version>
+  <version-tag></version-tag>
+
+  <platformVersion>3.1076.28</platformVersion>
+  <dependencies>
+    <dependency id="VirtoCommerce.Xapi" version="3.1026.0" />
+  </dependencies>
+
+  <title>Virto Commerce Customer Activity</title>
+  <description>Virto Commerce Customer Activity</description>
+
+  <authors>
+    <author>VirtoCommerce</author>
+  </authors>
+  <owners>
+    <owner>Virto Commerce</owner>
+  </owners>
+
+  <projectUrl>https://github.com/Virto Commerce/vc-module-customer-activity</projectUrl>
+  <iconUrl>Modules/$(VirtoCommerce.CustomerActivity)/Content/logo.png</iconUrl>
+  <requireLicenseAcceptance>false</requireLicenseAcceptance>
+
+  <assemblyFile>VirtoCommerce.CustomerActivity.Web.dll</assemblyFile>
+  <moduleType>VirtoCommerce.CustomerActivity.Web.Module, VirtoCommerce.CustomerActivity.Web</moduleType>
+
+  <releaseNotes>First version.</releaseNotes>
+  <copyright>Copyright © 2026 Virto Commerce. All rights reserved</copyright>
+  <tags>extension module</tags>
+  <useFullTypeNameInSwagger>false</useFullTypeNameInSwagger>
+</module>

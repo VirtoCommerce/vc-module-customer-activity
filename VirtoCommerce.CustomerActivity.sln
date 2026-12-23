@@ -1,0 +1,91 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11605.240 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{93B4BAC7-E365-418B-93E2-AAF51FF2D83C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Web", "src\VirtoCommerce.CustomerActivity.Web\VirtoCommerce.CustomerActivity.Web.csproj", "{20FC043C-74A3-4940-9990-15A8178AF60D}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Data", "src\VirtoCommerce.CustomerActivity.Data\VirtoCommerce.CustomerActivity.Data.csproj", "{3525B965-45BF-480B-A4BE-EB26C4FF6618}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Core", "src\VirtoCommerce.CustomerActivity.Core\VirtoCommerce.CustomerActivity.Core.csproj", "{9F73A591-3F7B-43AB-9AE7-F82ADD29398C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Data.MySql", "src\VirtoCommerce.CustomerActivity.Data.MySql\VirtoCommerce.CustomerActivity.Data.MySql.csproj", "{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Data.PostgreSql", "src\VirtoCommerce.CustomerActivity.Data.PostgreSql\VirtoCommerce.CustomerActivity.Data.PostgreSql.csproj", "{0168D843-4EBF-4667-A735-3A98E796B6CB}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Data.SqlServer", "src\VirtoCommerce.CustomerActivity.Data.SqlServer\VirtoCommerce.CustomerActivity.Data.SqlServer.csproj", "{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Xapi", "src\VirtoCommerce.CustomerActivity.Xapi\VirtoCommerce.CustomerActivity.Xapi.csproj", "{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B99EC3FF-7AD9-4BFF-977D-2D95FA51188E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VirtoCommerce.CustomerActivity.Tests", "tests\VirtoCommerce.CustomerActivity.Tests\VirtoCommerce.CustomerActivity.Tests.csproj", "{D0B1B742-2BEB-4D76-83C4-A42AB822050F}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{9CA2196F-1916-47E9-B05B-8F47F9F22B59}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.gitignore = .gitignore
+		Directory.Build.props = Directory.Build.props
+		LICENSE = LICENSE
+		module.ignore = module.ignore
+		README.md = README.md
+		VirtoCommerce.CustomerActivity.sln.DotSettings = VirtoCommerce.CustomerActivity.sln.DotSettings
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{20FC043C-74A3-4940-9990-15A8178AF60D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{20FC043C-74A3-4940-9990-15A8178AF60D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{20FC043C-74A3-4940-9990-15A8178AF60D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{20FC043C-74A3-4940-9990-15A8178AF60D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3525B965-45BF-480B-A4BE-EB26C4FF6618}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3525B965-45BF-480B-A4BE-EB26C4FF6618}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3525B965-45BF-480B-A4BE-EB26C4FF6618}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3525B965-45BF-480B-A4BE-EB26C4FF6618}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F73A591-3F7B-43AB-9AE7-F82ADD29398C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F73A591-3F7B-43AB-9AE7-F82ADD29398C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F73A591-3F7B-43AB-9AE7-F82ADD29398C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F73A591-3F7B-43AB-9AE7-F82ADD29398C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0168D843-4EBF-4667-A735-3A98E796B6CB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0168D843-4EBF-4667-A735-3A98E796B6CB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0168D843-4EBF-4667-A735-3A98E796B6CB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0168D843-4EBF-4667-A735-3A98E796B6CB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D0B1B742-2BEB-4D76-83C4-A42AB822050F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D0B1B742-2BEB-4D76-83C4-A42AB822050F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D0B1B742-2BEB-4D76-83C4-A42AB822050F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D0B1B742-2BEB-4D76-83C4-A42AB822050F}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{20FC043C-74A3-4940-9990-15A8178AF60D} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{3525B965-45BF-480B-A4BE-EB26C4FF6618} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{9F73A591-3F7B-43AB-9AE7-F82ADD29398C} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{770EBA3D-684C-45C7-B7C3-C2EBE0BF87E4} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{0168D843-4EBF-4667-A735-3A98E796B6CB} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{B54EBE80-9ACE-4D8A-BDFB-D6749CE628FA} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{5E75CA0E-4C44-4A03-BEE2-60975ED8CCE6} = {93B4BAC7-E365-418B-93E2-AAF51FF2D83C}
+		{D0B1B742-2BEB-4D76-83C4-A42AB822050F} = {B99EC3FF-7AD9-4BFF-977D-2D95FA51188E}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7611C8D0-273D-4A88-B995-F3E632502161}
+	EndGlobalSection
+EndGlobal
