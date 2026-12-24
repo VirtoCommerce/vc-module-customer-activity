@@ -10,7 +10,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="VirtoCommerce.Platform.Data.SqlServer" Version="3.1076.28" />
+    <PackageReference Include="VirtoCommerce.Platform.Data.SqlServer" Version="3.1113.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VirtoCommerce.CustomerActivity.Data\VirtoCommerce.CustomerActivity.Data.csproj" />
